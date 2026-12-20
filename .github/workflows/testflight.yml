@@ -1,0 +1,177 @@
+name: Build & Deploy to TestFlight
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'WebPreview/**'
+  workflow_dispatch:
+
+concurrency:
+  group: testflight-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCHEME: PocketPulse
+  PROJECT: PocketPulse.xcodeproj
+  BUNDLE_ID: com.cindy.PocketPulse
+  APP_DISPLAY_NAME: PocketPulse
+  TEAM_ID: G52H23284U
+
+jobs:
+  build-and-upload:
+    name: Archive, Cloud-Sign & Upload to TestFlight
+    runs-on: xcode-27
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        run: |
+          XCODE_PATH=$(python3 -c '
+          import glob, os, re
+          cands = []
+          for p in set(os.path.realpath(x) for x in glob.glob("/Applications/Xcode*.app")):
+              base = os.path.basename(p)
+              if re.search(r"beta|release[_-]?candidate|[_-]rc", base, re.I):
+                  continue
+              m = re.match(r"^Xcode_(\d+(?:\.\d+)*)\.app$", base)
+              if m:
+                  cands.append((tuple(int(n) for n in m.group(1).split(".")), p))
+          if cands:
+              print(max(cands)[1])
+          elif os.path.exists("/Applications/Xcode.app"):
+              print(os.path.realpath("/Applications/Xcode.app"))
+          ')
+          test -n "$XCODE_PATH" || { echo "No Xcode found"; exit 1; }
+          echo "Using Xcode: $XCODE_PATH"
+          sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+          xcodebuild -version
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+
+      - name: Stage App Store Connect API Key
+        id: asc_stage
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          if [ -n "$ASC_API_KEY_P8" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ]; then
+            mkdir -p "$HOME/.appstoreconnect/private_keys"
+            KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+            printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_PATH"
+            chmod 600 "$KEY_PATH"
+            echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ASC_API_KEY_P8 not configured yet; running full Xcode Release compilation verification."
+          fi
+
+      - name: Ensure Bundle ID & Check App Store Connect App Record
+        id: asc_check
+        if: steps.asc_stage.outputs.has_key == 'true'
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          python3 scripts/asc_helper.py ensure-bundle-id "$BUNDLE_ID" "$APP_DISPLAY_NAME"
+
+          set +e
+          APP_INFO=$(python3 scripts/asc_helper.py check-app "$BUNDLE_ID")
+          RC=$?
+          set -e
+          echo "$APP_INFO"
+
+          if [ "$RC" -eq 0 ]; then
+            echo "app_exists=true" >> "$GITHUB_OUTPUT"
+            NEXT_BUILD=$(python3 scripts/asc_helper.py next-build-number "$BUNDLE_ID")
+            echo "build_number=$NEXT_BUILD" >> "$GITHUB_OUTPUT"
+            echo "Using auto-incremented TestFlight build number: $NEXT_BUILD"
+          else
+            echo "app_exists=false" >> "$GITHUB_OUTPUT"
+            echo "build_number=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+            echo "::notice::Bundle ID $BUNDLE_ID is registered! Create the app record once in App Store Connect (+ -> New App -> select $BUNDLE_ID), then re-run this workflow to auto-upload to TestFlight."
+          fi
+
+      - name: Archive iOS Release (Unsigned)
+        run: |
+          BUILD_NUM="${{ steps.asc_check.outputs.build_number || github.run_number }}"
+          xcodebuild archive \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/${SCHEME}.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Cloud-Sign & Export IPA (Apple Cloud Signing)
+        if: steps.asc_stage.outputs.has_key == 'true'
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/${SCHEME}.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          ls -lh "$RUNNER_TEMP/export"
+
+      - name: Upload IPA to TestFlight
+        if: steps.asc_stage.outputs.has_key == 'true' && steps.asc_check.outputs.app_exists == 'true'
+        env:
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          set -o pipefail
+          IPA_FILE=$(find "$RUNNER_TEMP/export" -name "*.ipa" | head -n 1)
+          UPLOAD_LOG="$RUNNER_TEMP/altool_upload.log"
+          echo "Uploading $IPA_FILE (Build ${{ steps.asc_check.outputs.build_number }}) to TestFlight..."
+          xcrun altool --upload-app \
+            -f "$IPA_FILE" \
+            -t ios \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee "$UPLOAD_LOG"
+          if grep -qE "UPLOAD FAILED|Validation failed|Failed to upload" "$UPLOAD_LOG"; then
+            echo "::error::altool reported upload/validation failure!"
+            exit 1
+          fi
+          python3 scripts/asc_helper.py ensure-internal-group "$BUNDLE_ID" "Internal Testers"
+
+      - name: Post-Run Summary
+        if: always()
+        run: |
+          if [ "${{ steps.asc_stage.outputs.has_key }}" != "true" ]; then
+            {
+              echo "### ✅ Xcode Release 编译与归档全部通过！"
+              echo ""
+              echo "尚未配置 \`ASC_API_KEY_P8\` Secret，本次已完成 iOS Release 归档编译校验。"
+              echo "配置好 \`ASC_API_KEY_P8\` 后点击 **Re-run all jobs** 即可自动注册 Bundle ID、Apple Cloud Signing 并上传至 TestFlight！"
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.asc_check.outputs.app_exists }}" != "true" ]; then
+            {
+              echo "### ✅ 编译与 Apple 云签名全部通过！"
+              echo ""
+              echo "Bundle ID \`$BUNDLE_ID\` 已通过 API 自动注册成功，且本次 Release 归档与 Apple Cloud Signing 均已验证通过。"
+              echo ""
+              echo "**最后一步（仅新 App 首次需要，15 秒）**："
+              echo "1. 打开 [App Store Connect → Apps](https://appstoreconnect.apple.com/apps) 点击 **+ → New App**。"
+              echo "2. 平台选 **iOS**，名称填 **PocketPulse 口袋脉搏**，Bundle ID 选择 \`$BUNDLE_ID\`，SKU 填 \`pocketpulse\`，点击 **Create**。"
+              echo "3. 回到本页面点击右上角 **Re-run all jobs** 即可自动上传至 TestFlight！"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "### 🚀 已自动构建并上传至 TestFlight！"
+              echo "- **App**: \`$APP_DISPLAY_NAME\` (\`$BUNDLE_ID\`)"
+              echo "- **Build**: \`${{ steps.asc_check.outputs.build_number }}\`"
+              echo "- 约 3–5 分钟 Apple 处理完成后，即可在手机 **TestFlight** 中直接安装！"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,0 +1,346 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000000000000000000002 /* PocketPulseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* PocketPulseApp.swift */; };
+		B10000000000000000000003 /* LocalizationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* LocalizationModels.swift */; };
+		B10000000000000000000004 /* FinanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* FinanceModels.swift */; };
+		B10000000000000000000005 /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* HapticsManager.swift */; };
+		B10000000000000000000006 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* NotificationManager.swift */; };
+		B10000000000000000000007 /* CSVStatementParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* CSVStatementParser.swift */; };
+		B10000000000000000000008 /* RecurringDetectorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* RecurringDetectorEngine.swift */; };
+		B10000000000000000000009 /* FinanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* FinanceStore.swift */; };
+		B1000000000000000000000A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* Theme.swift */; };
+		B1000000000000000000000B /* ChartsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* ChartsComponents.swift */; };
+		B1000000000000000000000C /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* ContentView.swift */; };
+		B1000000000000000000000D /* DashboardTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* DashboardTabView.swift */; };
+		B1000000000000000000000E /* SubscriptionsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* SubscriptionsTabView.swift */; };
+		B1000000000000000000000F /* BudgetsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* BudgetsTabView.swift */; };
+		B10000000000000000000010 /* NetWorthTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* NetWorthTabView.swift */; };
+		B10000000000000000000011 /* SettingsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* SettingsTabView.swift */; };
+		B10000000000000000000012 /* SheetsAndModalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* SheetsAndModalsView.swift */; };
+		B1000000000000000000001A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* Assets.xcassets */; };
+		B1000000000000000000001C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001C /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000001 /* PocketPulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketPulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 /* PocketPulseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketPulseApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* LocalizationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationModels.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* FinanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceModels.swift; sourceTree = "<group>"; };
+		A10000000000000000000005 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsManager.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		A10000000000000000000007 /* CSVStatementParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVStatementParser.swift; sourceTree = "<group>"; };
+		A10000000000000000000008 /* RecurringDetectorEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurringDetectorEngine.swift; sourceTree = "<group>"; };
+		A10000000000000000000009 /* FinanceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceStore.swift; sourceTree = "<group>"; };
+		A1000000000000000000000A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A1000000000000000000000B /* ChartsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartsComponents.swift; sourceTree = "<group>"; };
+		A1000000000000000000000C /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* DashboardTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardTabView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000E /* SubscriptionsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionsTabView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000F /* BudgetsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetsTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000010 /* NetWorthTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetWorthTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000011 /* SettingsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 /* SheetsAndModalsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetsAndModalsView.swift; sourceTree = "<group>"; };
+		A1000000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1000000000000000000001B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1000000000000000000001C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D10000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C10000000000000000000002 /* PocketPulse */,
+				C10000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C10000000000000000000002 /* PocketPulse */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000002 /* PocketPulseApp.swift */,
+				C10000000000000000000004 /* Models */,
+				C10000000000000000000005 /* Engine */,
+				C10000000000000000000007 /* Views */,
+				A1000000000000000000001A /* Assets.xcassets */,
+				A1000000000000000000001B /* Info.plist */,
+				A1000000000000000000001C /* PrivacyInfo.xcprivacy */,
+			);
+			path = PocketPulse;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000001 /* PocketPulse.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000003 /* LocalizationModels.swift */,
+				A10000000000000000000004 /* FinanceModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000005 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000005 /* HapticsManager.swift */,
+				A10000000000000000000006 /* NotificationManager.swift */,
+				A10000000000000000000007 /* CSVStatementParser.swift */,
+				A10000000000000000000008 /* RecurringDetectorEngine.swift */,
+				A10000000000000000000009 /* FinanceStore.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000000A /* Theme.swift */,
+				A1000000000000000000000B /* ChartsComponents.swift */,
+				A1000000000000000000000C /* ContentView.swift */,
+				A1000000000000000000000D /* DashboardTabView.swift */,
+				A1000000000000000000000E /* SubscriptionsTabView.swift */,
+				A1000000000000000000000F /* BudgetsTabView.swift */,
+				A10000000000000000000010 /* NetWorthTabView.swift */,
+				A10000000000000000000011 /* SettingsTabView.swift */,
+				A10000000000000000000012 /* SheetsAndModalsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D10000000000000000000002 /* PocketPulse */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000000000000000000002 /* Build configuration list for PBXNativeTarget "PocketPulse" */;
+			buildPhases = (
+				D10000000000000000000003 /* Sources */,
+				D10000000000000000000004 /* Frameworks */,
+				D10000000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PocketPulse;
+			productName = PocketPulse;
+			productReference = A10000000000000000000001 /* PocketPulse.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D10000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = G52H23284U;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = E10000000000000000000001 /* Build configuration list for PBXProject "PocketPulse" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C10000000000000000000001;
+			productRefGroup = C10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D10000000000000000000002 /* PocketPulse */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D10000000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000000000000000000001A /* Assets.xcassets in Resources */,
+				B1000000000000000000001C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D10000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000002 /* PocketPulseApp.swift in Sources */,
+				B10000000000000000000003 /* LocalizationModels.swift in Sources */,
+				B10000000000000000000004 /* FinanceModels.swift in Sources */,
+				B10000000000000000000005 /* HapticsManager.swift in Sources */,
+				B10000000000000000000006 /* NotificationManager.swift in Sources */,
+				B10000000000000000000007 /* CSVStatementParser.swift in Sources */,
+				B10000000000000000000008 /* RecurringDetectorEngine.swift in Sources */,
+				B10000000000000000000009 /* FinanceStore.swift in Sources */,
+				B1000000000000000000000A /* Theme.swift in Sources */,
+				B1000000000000000000000B /* ChartsComponents.swift in Sources */,
+				B1000000000000000000000C /* ContentView.swift in Sources */,
+				B1000000000000000000000D /* DashboardTabView.swift in Sources */,
+				B1000000000000000000000E /* SubscriptionsTabView.swift in Sources */,
+				B1000000000000000000000F /* BudgetsTabView.swift in Sources */,
+				B10000000000000000000010 /* NetWorthTabView.swift in Sources */,
+				B10000000000000000000011 /* SettingsTabView.swift in Sources */,
+				B10000000000000000000012 /* SheetsAndModalsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E10000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E10000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E10000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = G52H23284U;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PocketPulse/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cindy.PocketPulse;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E10000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = G52H23284U;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PocketPulse/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cindy.PocketPulse;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10000000000000000000001 /* Build configuration list for PBXProject "PocketPulse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000000000000000000003 /* Debug */,
+				E10000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000000000000000000002 /* Build configuration list for PBXNativeTarget "PocketPulse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000000000000000000005 /* Debug */,
+				E10000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D10000000000000000000001 /* Project object */;
+}
