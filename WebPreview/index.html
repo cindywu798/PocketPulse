@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketPulse · 口袋脉搏 — Interactive iOS Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root { --background: #f5f7fa; --card: #ffffff; --border: #e2e8f0; --foreground: #0f172a; --muted-foreground: #64748b; }
+    @media (prefers-color-scheme: dark) { :root { --background: #0b111b; --card: #131c2b; --border: #28374d; --foreground: #f8fafc; --muted-foreground: #94a3b8; } }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hero-card {
+      background: linear-gradient(135deg, #0B1F1C 0%, #0E2A2F 55%, #0F172A 100%);
+    }
+    .savings-card {
+      background: linear-gradient(135deg, #047857 0%, #059669 55%, #0D9488 100%);
+    }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Top Context Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background: linear-gradient(135deg,#059669,#0D9488);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="2 12 6 12 9 4 13 20 16 11 19 14 22 9"></polyline>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="hdrTitle" class="text-base sm:text-lg font-bold tracking-tight">PocketPulse · 口袋脉搏</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">iOS 16+ SwiftUI</span>
+          </div>
+          <p id="hdrSub" class="text-xs text-[var(--muted-foreground)] truncate">100% On-Device Subscription Radar, Smart Budgets & Net Worth</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnCurrency" onclick="toggleCurrency()" class="px-3 py-1.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">$ USD</button>
+        <button id="btnLang" onclick="toggleLang()" class="px-3 py-1.5 rounded-full text-xs font-bold border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">EN / 中</button>
+        <button onclick="openModal('csv')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer" id="btnTopCsv">Import CSV</button>
+        <button onclick="openModal('tx')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition cursor-pointer" id="btnTopAdd">+ Log</button>
+      </div>
+    </div>
+
+    <!-- Main Split: Interactive Phone Canvas + Live Feature Notes -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Interactive App Viewport -->
+      <div class="lg:col-span-7 xl:col-span-7">
+        <div class="rounded-3xl border border-[var(--border)] bg-[var(--card)] shadow-lg overflow-hidden">
+          <!-- Tab Navigation Bar -->
+          <div class="flex items-center gap-1 p-2 border-b border-[var(--border)] overflow-x-auto hide-scroll bg-[var(--background)]/60" id="tabBar"></div>
+
+          <!-- Toast Banner -->
+          <div id="toastBar" class="hidden mx-4 mt-3 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2 shadow">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toastText"></span>
+          </div>
+
+          <!-- Dynamic Screen Content -->
+          <div id="screenBody" class="p-4 space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Right Side Interactive Inspector / Quick Try Guide -->
+      <div class="lg:col-span-5 xl:col-span-5 space-y-4">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="guideTitle" class="text-sm font-bold">Try Rocket Money Workflows Live</h2>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">0 KB Cloud</span>
+          </div>
+          <p id="guideDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Every calculation, chart, cancellation action, CSV parser, and budget adjustment below mirrors the native SwiftUI engine in <code>PocketPulse</code>.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2" id="quickTryButtons"></div>
+        </div>
+
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+          <h3 id="liveMetricsTitle" class="text-sm font-bold">Live Vault Telemetry</h3>
+          <div class="grid grid-cols-2 gap-2.5" id="telemetryGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
+        <h3 id="modalTitle" class="text-sm font-bold">Modal</h3>
+        <button onclick="closeModal()" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-[var(--border)] hover:opacity-80 cursor-pointer">✕</button>
+      </div>
+      <div id="modalContent" class="p-4 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+<script>
+const state = {
+  lang: 'zh',
+  currency: 'usd',
+  tab: 'pulse',
+  subSegment: 'active',
+  budgetSegment: 'budgets',
+  selectedDay: 22,
+  selectedDonutCat: null,
+  txSearch: '',
+  txRecurringOnly: false,
+  subscriptions: [
+    { id: 's1', name: 'Netflix Standard', cat: 'streaming', amount: 17.99, prevAmount: 15.49, cycle: 'monthly', day: 22, daysUntil: 2, status: 'active', color: '#E50914', stepsEN: 'Open netflix.com/account → Cancel Membership → Confirm.', stepsZH: '打开 netflix.com/account → 取消会员资格 → 确认。', url: 'https://www.netflix.com/cancelplan' },
+    { id: 's2', name: 'Adobe Creative Cloud', cat: 'software', amount: 22.99, prevAmount: null, cycle: 'monthly', day: 23, daysUntil: 3, status: 'trialEnding', color: '#EA580C', stepsEN: 'Open account.adobe.com/plans → Manage Plan → Cancel before trial ends.', stepsZH: '打开 account.adobe.com/plans → 管理方案 → 试用期结束前取消。', url: 'https://account.adobe.com/plans' },
+    { id: 's3', name: 'ChatGPT Plus', cat: 'software', amount: 20.00, prevAmount: null, cycle: 'monthly', day: 25, daysUntil: 5, status: 'active', color: '#10A37F', stepsEN: 'Settings → Subscription → Cancel Plan.', stepsZH: '打开设置 → 订阅管理 → 取消方案。', url: 'https://chatgpt.com' },
+    { id: 's4', name: 'Spotify Duo', cat: 'streaming', amount: 16.99, prevAmount: 14.99, cycle: 'monthly', day: 28, daysUntil: 8, status: 'active', color: '#1DB954', stepsEN: 'Visit spotify.com/account → Change Plan → Cancel Premium.', stepsZH: '登录 spotify.com/account → 更改方案 → 取消 Premium。', url: 'https://www.spotify.com/account' },
+    { id: 's5', name: 'City Pulse Gym', cat: 'fitness', amount: 59.00, prevAmount: null, cycle: 'monthly', day: 30, daysUntil: 10, status: 'reviewNeeded', color: '#EC4899', stepsEN: 'Submit written freeze/cancel notice 10 days before billing date.', stepsZH: '提前 10 天邮件或前台提交停卡申请并索取回执编号。', url: '' },
+    { id: 's6', name: 'Apple One Family', cat: 'software', amount: 25.95, prevAmount: null, cycle: 'monthly', day: 2, daysUntil: 12, status: 'active', color: '#2563EB', stepsEN: 'iPhone Settings → Apple Account → Subscriptions → Apple One.', stepsZH: 'iPhone 设置 → Apple 账户 → 订阅 → 管理 Apple One。', url: '' },
+    { id: 's7', name: 'New York Times', cat: 'streaming', amount: 17.00, prevAmount: 4.00, cycle: 'monthly', day: 5, daysUntil: 15, status: 'reviewNeeded', color: '#475569', stepsEN: 'Go to myaccount.nytimes.com → Cancel (often triggers $4/mo retention offer).', stepsZH: '登录 myaccount.nytimes.com → 取消订阅（常弹出 $4/月 挽留价）。', url: '' },
+    { id: 's8', name: 'Audible Premium Plus', cat: 'streaming', amount: 14.95, prevAmount: null, cycle: 'monthly', day: 8, daysUntil: -10, status: 'canceled', color: '#F97316', stepsEN: 'Canceled.', stepsZH: '已取消。', url: '' },
+    { id: 's9', name: 'Dropbox Plus', cat: 'software', amount: 11.99, prevAmount: null, cycle: 'monthly', day: 4, daysUntil: -15, status: 'canceled', color: '#3B82F6', stepsEN: 'Canceled.', stepsZH: '已取消。', url: '' }
+  ],
+  negotiations: [
+    { id: 'n1', provider: 'Xfinity Fiber Internet', catEN: 'Home Internet', catZH: '家庭宽带', bill: 89.99, estSave: 25, saved: 0, status: 'opportunity', color: '#4F46E5', scriptEN: 'Hi! My promo expired to $89.99/mo while local fiber competitors charge $60/mo. Can you connect me to Retention for a loyalty credit so I can stay?', scriptZH: '你好，我的宽带优惠到期涨到 $89.99/月，周边竞争对手只要 $60/月。请问能转接挽留专员帮我申请老客户续约折扣吗？' },
+    { id: 'n2', provider: 'T-Mobile Wireless', catEN: 'Mobile Plan', catZH: '手机话费', bill: 75.00, estSave: 15, saved: 0, status: 'opportunity', color: '#E11D48', scriptEN: 'Hello, I love the network but $75/mo is above MVNO rates. Are there autopay or loyalty credits available on my line today?', scriptZH: '你好，我很满意信号，但 $75/月 偏高，请问今天能帮我叠加自动扣费或老用户月费减免优惠吗？' },
+    { id: 'n3', provider: 'Auto Insurance Policy', catEN: 'Car Insurance', catZH: '汽车保险', bill: 148.00, estSave: 28, saved: 26, status: 'saved', color: '#059669', scriptEN: 'My annual mileage dropped and I have a clean record — can we re-rate with low-mileage discounts?', scriptZH: '我过去一年无出险且里程数下降，请问能否重新核价并给予低里程折扣？' }
+  ],
+  budgets: [
+    { cat: 'groceries', limit: 550 },
+    { cat: 'dining', limit: 380 },
+    { cat: 'shopping', limit: 320 },
+    { cat: 'transport', limit: 240 },
+    { cat: 'streaming', limit: 75 },
+    { cat: 'software', limit: 90 },
+    { cat: 'fitness', limit: 120 }
+  ],
+  transactions: [
+    { id: 't1', merchant: 'TechCorp Payroll', amount: 3450, date: '12-15', cat: 'income', type: 'income', recurring: true },
+    { id: 't2', merchant: 'TechCorp Payroll', amount: 3450, date: '12-01', cat: 'income', type: 'income', recurring: true },
+    { id: 't3', merchant: 'Avalon Bay Apartments', amount: 2150, date: '12-01', cat: 'housing', type: 'expense', recurring: true },
+    { id: 't4', merchant: 'Sushi Omakase Bar', amount: 196, date: '12-17', cat: 'dining', type: 'expense', recurring: false },
+    { id: 't5', merchant: 'Amazon Home Goods', amount: 214.5, date: '12-18', cat: 'shopping', type: 'expense', recurring: false },
+    { id: 't6', merchant: 'Costco Wholesale', amount: 168.75, date: '12-14', cat: 'groceries', type: 'expense', recurring: false },
+    { id: 't7', merchant: 'Whole Foods Market', amount: 154.2, date: '12-07', cat: 'groceries', type: 'expense', recurring: false },
+    { id: 't8', merchant: 'Uniqlo Essentials', amount: 128, date: '12-12', cat: 'shopping', type: 'expense', recurring: false },
+    { id: 't9', merchant: 'Trader Joe\'s', amount: 118.4, date: '12-02', cat: 'groceries', type: 'expense', recurring: false },
+    { id: 't10', merchant: 'Xfinity Fiber Internet', amount: 89.99, date: '12-04', cat: 'housing', type: 'expense', recurring: true },
+    { id: 't11', merchant: 'T-Mobile Wireless', amount: 75, date: '12-18', cat: 'housing', type: 'expense', recurring: true },
+    { id: 't12', merchant: 'Ramen Nagi Dinner', amount: 64.8, date: '12-11', cat: 'dining', type: 'expense', recurring: false },
+    { id: 't13', merchant: 'City Pulse Gym', amount: 59, date: '12-10', cat: 'fitness', type: 'expense', recurring: true },
+    { id: 't14', merchant: 'Shell EV & Fuel', amount: 52.4, date: '12-09', cat: 'transport', type: 'expense', recurring: false },
+    { id: 't15', merchant: 'Uber City Ride', amount: 34.2, date: '12-16', cat: 'transport', type: 'expense', recurring: false },
+    { id: 't16', merchant: 'Apple One Family', amount: 25.95, date: '12-15', cat: 'software', type: 'expense', recurring: true },
+    { id: 't17', merchant: 'Sweetgreen', amount: 21.85, date: '12-06', cat: 'dining', type: 'expense', recurring: false },
+    { id: 't18', merchant: 'ChatGPT Plus', amount: 20, date: '12-08', cat: 'software', type: 'expense', recurring: true },
+    { id: 't19', merchant: 'Netflix Standard', amount: 17.99, date: '12-05', cat: 'streaming', type: 'expense', recurring: true },
+    { id: 't20', merchant: 'Spotify Duo', amount: 16.99, date: '12-13', cat: 'streaming', type: 'expense', recurring: true },
+    { id: 't21', merchant: 'YouTube Premium', amount: 13.99, date: '12-19', cat: 'streaming', type: 'expense', recurring: false },
+    { id: 't22', merchant: 'Blue Bottle Coffee', amount: 14.5, date: '12-03', cat: 'dining', type: 'expense', recurring: false }
+  ],
+  detectedCandidates: [
+    { id: 'd1', merchant: 'YouTube Premium', amount: 13.99, cat: 'streaming', occurrences: 3, confidence: 96, tracked: false }
+  ],
+  accounts: [
+    { id: 'a1', name: 'Everyday Checking', bank: 'Chase ••4821', kind: 'checking', liability: false, balance: 5420, color: '#2563EB' },
+    { id: 'a2', name: 'High-Yield Reserve', bank: 'Marcus ••9104 · 4.35% APY', kind: 'savings', liability: false, balance: 18650, color: '#059669' },
+    { id: 'a3', name: 'Index ETF Portfolio', bank: 'Vanguard ••3319', kind: 'investment', liability: false, balance: 42300, color: '#7C3AED' },
+    { id: 'a4', name: 'Sapphire Preferred', bank: 'Chase ••7742', kind: 'creditCard', liability: true, balance: 1285, color: '#E11D48' },
+    { id: 'a5', name: 'EV Auto Finance', bank: 'Credit Union ••6012', kind: 'loan', liability: true, balance: 9450, color: '#D97706' }
+  ],
+  goals: [
+    { id: 'g1', titleEN: '6-Month Emergency Fund', titleZH: '6 个月应急备用金', current: 18650, target: 24000, color: '#059669' },
+    { id: 'g2', titleEN: 'Kyoto Cherry Blossom 2027', titleZH: '2027 京都赏樱基金', current: 2950, target: 4200, color: '#EC4899' },
+    { id: 'g3', titleEN: 'Home Down Payment', titleZH: '购房首付储蓄池', current: 42300, target: 80000, color: '#4F46E5' }
+  ],
+  sampleCsvImported: false
+};
+
+const CATS = {
+  streaming: { en: 'Streaming', zh: '影音娱乐', color: '#E11D48' },
+  software: { en: 'Software & AI', zh: '软件与 AI', color: '#6366F1' },
+  dining: { en: 'Dining & Coffee', zh: '餐饮咖啡', color: '#F59E0B' },
+  groceries: { en: 'Groceries', zh: '生鲜商超', color: '#10B981' },
+  housing: { en: 'Housing & Bills', zh: '房租水电', color: '#3B82F6' },
+  transport: { en: 'Transit & Auto', zh: '交通出行', color: '#0EA5E9' },
+  fitness: { en: 'Health & Gym', zh: '健身健康', color: '#EC4899' },
+  shopping: { en: 'Shopping', zh: '日常购物', color: '#8B5CF6' },
+  income: { en: 'Income', zh: '工资收入', color: '#059669' }
+};
+
+function t(en, zh) { return state.lang === 'zh' ? zh : en; }
+function fx() { return state.currency === 'cny' ? 7.2 : 1.0; }
+function sym() { return state.currency === 'cny' ? '¥' : '$'; }
+function money(usd, dec = 2, signed = false) {
+  const v = usd * fx();
+  const absStr = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  if (v < -0.004) return `-${sym()}${absStr}`;
+  if (signed && v > 0.004) return `+${sym()}${absStr}`;
+  return `${sym()}${absStr}`;
+}
+function compactMoney(usd) {
+  const v = usd * fx();
+  const absV = Math.abs(v);
+  const sign = v < 0 ? '-' : '';
+  if (absV >= 10000 && state.currency === 'cny' && state.lang === 'zh') return `${sign}${sym()}${(absV / 10000).toFixed(1)}万`;
+  if (absV >= 10000) return `${sign}${sym()}${(absV / 1000).toFixed(1)}k`;
+  return money(usd, 0);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const bar = document.getElementById('toastBar');
+  document.getElementById('toastText').textContent = msg;
+  bar.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => bar.classList.add('hidden'), 2600);
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'zh' ? 'en' : 'zh';
+  render();
+}
+function toggleCurrency() {
+  state.currency = state.currency === 'usd' ? 'cny' : 'usd';
+  render();
+}
+function setTab(tab) {
+  state.tab = tab;
+  render();
+}
+
+// Computed metrics
+function getMetrics() {
+  const activeSubs = state.subscriptions.filter(s => s.status !== 'canceled');
+  const canceledSubs = state.subscriptions.filter(s => s.status === 'canceled');
+  const monthlyRecurring = activeSubs.reduce((a, b) => a + b.amount, 0);
+  const canceledAnnual = canceledSubs.reduce((a, b) => a + b.amount * 12, 0);
+  const negAnnual = state.negotiations.reduce((a, b) => a + b.saved * 12, 0);
+  const claimedSavings = canceledAnnual + negAnnual;
+  const potentialSavings = activeSubs.filter(s => s.status !== 'active').reduce((a, b) => a + b.amount * 12, 0)
+    + state.negotiations.filter(n => n.status !== 'saved').reduce((a, b) => a + b.estSave * 12, 0);
+
+  const monthlySpend = state.transactions.filter(x => x.type === 'expense').reduce((a, b) => a + b.amount, 0);
+  const monthlyIncome = state.transactions.filter(x => x.type === 'income').reduce((a, b) => a + b.amount, 0);
+  const checking = state.accounts.filter(a => a.kind === 'checking').reduce((a, b) => a + b.balance, 0);
+  const ccDue = state.accounts.filter(a => a.kind === 'creditCard').reduce((a, b) => a + b.balance, 0);
+  const upcomingMonth = activeSubs.filter(s => s.daysUntil >= 0 && s.daysUntil <= 12).reduce((a, b) => a + b.amount, 0);
+  const safeToSpend = Math.max(checking - ccDue - upcomingMonth, 0);
+  const savingsRate = monthlyIncome > 0 ? Math.round(((monthlyIncome - monthlySpend) / monthlyIncome) * 100) : 0;
+
+  const assets = state.accounts.filter(a => !a.liability).reduce((a, b) => a + b.balance, 0);
+  const liabilities = state.accounts.filter(a => a.liability).reduce((a, b) => a + b.balance, 0);
+  const netWorth = assets - liabilities;
+  const untracked = state.detectedCandidates.filter(c => !c.tracked);
+
+  const catSpend = {};
+  state.transactions.filter(x => x.type === 'expense').forEach(tx => {
+    catSpend[tx.cat] = (catSpend[tx.cat] || 0) + tx.amount;
+  });
+
+  const totalBudgetLimit = state.budgets.reduce((a, b) => a + b.limit, 0);
+  const totalBudgetSpent = state.budgets.reduce((a, b) => a + (catSpend[b.cat] || 0), 0);
+
+  return {
+    activeSubs, canceledSubs, monthlyRecurring, claimedSavings, potentialSavings,
+    monthlySpend, monthlyIncome, safeToSpend, savingsRate, assets, liabilities,
+    netWorth, untracked, catSpend, totalBudgetLimit, totalBudgetSpent
+  };
+}
+
+function renderPaceSVG(monthlySpend) {
+  const prevPts = [2150, 2290, 2400, 2510, 2740, 2930, 3260, 3490, 3780, 3940, 4210, 4490];
+  const scale = monthlySpend / 3630;
+  const curPts = [2150, 2268, 2372, 2470, 2650, 2810, 3040, 3280, Math.round(3630 * scale)];
+  const w = 360, h = 128, padL = 10, padR = 10, padT = 10, padB = 22;
+  const maxY = Math.max(...prevPts, ...curPts) * 1.06;
+  const xFor = (i, len) => padL + (i / (len - 1)) * (w - padL - padR);
+  const yFor = v => padT + (1 - v / maxY) * (h - padT - padB);
+
+  const prevPath = prevPts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xFor(i, prevPts.length).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+  const curPath = curPts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xFor(i, prevPts.length).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+  const lastX = xFor(curPts.length - 1, prevPts.length).toFixed(1);
+  const lastY = yFor(curPts[curPts.length - 1]).toFixed(1);
+  const areaPath = `${curPath} L${lastX},${h - padB} L${padL},${h - padB} Z`;
+  const delta = curPts[curPts.length - 1] - prevPts[curPts.length - 1];
+  const under = delta <= 0;
+  const lineCol = under ? '#059669' : '#EF4444';
+
+  return `
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)]/50 p-3.5 space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="text-sm font-bold">${t('Spending Pace', '本月消费节奏对比')}</div>
+          <div class="text-xs font-semibold" style="color:${lineCol}">
+            ${under
+              ? t(`${money(Math.abs(delta), 0)} under last month's pace`, `比上月同期少花 ${money(Math.abs(delta), 0)}`)
+              : t(`${money(Math.abs(delta), 0)} above last month's pace`, `比上月同期多花 ${money(Math.abs(delta), 0)}`)}
+          </div>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${lineCol}"></span>${t('This Mo', '本月')}</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span>${t('Last Mo', '上月')}</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 ${w} ${h}" class="w-full h-32">
+        <defs>
+          <linearGradient id="paceGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="currentColor" stroke-opacity="0.12"/>
+        <path d="${prevPath}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4"/>
+        <path d="${areaPath}" fill="url(#paceGrad)"/>
+        <path d="${curPath}" fill="none" stroke="${lineCol}" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="${lastX}" cy="${lastY}" r="4.5" fill="${lineCol}"/>
+        <text x="${padL}" y="${h - 5}" font-size="12" fill="currentColor" opacity="0.55">${t('D1', '1日')}</text>
+        <text x="${w * 0.45}" y="${h - 5}" font-size="12" fill="currentColor" opacity="0.55">${t('D15', '15日')}</text>
+        <text x="${w - 36}" y="${h - 5}" font-size="12" fill="currentColor" opacity="0.55">${t('D30', '30日')}</text>
+      </svg>
+    </div>
+  `;
+}
+
+function renderPulseTab(m) {
+  const alertsHtml = [];
+  if (m.untracked.length > 0) {
+    alertsHtml.push(`
+      <button onclick="openModal('scan')" class="shrink-0 w-56 text-left p-3 rounded-2xl border border-indigo-500/35 bg-indigo-500/5 hover:bg-indigo-500/10 transition cursor-pointer">
+        <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mb-1.5">${t('AUTO-DETECTED', '新发现周期扣费')}</span>
+        <div class="text-xs font-bold truncate">${t(`${m.untracked.length} Untracked Subscription(s)`, `侦测到 ${m.untracked.length} 项未追踪订阅`)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${t('Tap to review & track', '点击一键核验并纳管')}</div>
+      </button>
+    `);
+  }
+  const netflix = m.activeSubs.find(s => s.prevAmount);
+  if (netflix) {
+    alertsHtml.push(`
+      <button onclick="openSubDetail('${netflix.id}')" class="shrink-0 w-56 text-left p-3 rounded-2xl border border-rose-500/35 bg-rose-500/5 hover:bg-rose-500/10 transition cursor-pointer">
+        <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 mb-1.5">${t('PRICE HIKE ↑', '悄悄涨价预警')}</span>
+        <div class="text-xs font-bold truncate">${netflix.name} +${money(netflix.amount - netflix.prevAmount)}/mo</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${t('Tap for cancellation guide', '点击查看取消步骤与省钱')}</div>
+      </button>
+    `);
+  }
+  const trial = m.activeSubs.find(s => s.status === 'trialEnding');
+  if (trial) {
+    alertsHtml.push(`
+      <button onclick="openSubDetail('${trial.id}')" class="shrink-0 w-56 text-left p-3 rounded-2xl border border-amber-500/35 bg-amber-500/5 hover:bg-amber-500/10 transition cursor-pointer">
+        <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 mb-1.5">${t('TRIAL ENDING', '试用即将扣费')}</span>
+        <div class="text-xs font-bold truncate">${trial.name} · ${t(`In ${trial.daysUntil}d`, `${trial.daysUntil}天后`)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${t(`Auto-bills ${money(trial.amount)}`, `到期将扣 ${money(trial.amount)}`)}</div>
+      </button>
+    `);
+  }
+
+  return `
+    <!-- Hero Card -->
+    <div class="hero-card text-white rounded-2xl p-4 space-y-3.5 shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 text-xs font-bold text-white/70 tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            ${t('SAFE TO SPEND', '当前可安全支配余额')}
+          </div>
+          <div class="text-3xl font-extrabold tabular mt-0.5">${money(m.safeToSpend, 0)}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-semibold text-white/65">${t('SAVED / YR', '今年已省')}</div>
+          <div class="mt-0.5 inline-block px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold tabular">${money(m.claimedSavings, 0)}</div>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="h-2 rounded-full bg-white/15 overflow-hidden">
+          <div class="h-full rounded-full" style="width:${Math.min(Math.max(m.monthlyIncome ? (m.monthlySpend / m.monthlyIncome) * 100 : 50, 8), 100)}%; background: linear-gradient(90deg,#10B981,#38BDF8);"></div>
+        </div>
+        <div class="flex justify-between text-xs text-white/75">
+          <span>${t('Monthly Savings Rate', '本月结余率')}</span>
+          <span class="font-bold text-emerald-300 tabular">${m.savingsRate}%</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/15 text-center">
+        <div>
+          <div class="text-xs text-white/65">${t('Month Spend', '本月支出')}</div>
+          <div class="text-sm font-bold tabular">${money(m.monthlySpend, 0)}</div>
+        </div>
+        <div>
+          <div class="text-xs text-white/65">${t('Monthly Subs', '月固定订阅')}</div>
+          <div class="text-sm font-bold text-indigo-300 tabular">${money(m.monthlyRecurring, 0)}</div>
+        </div>
+        <div>
+          <div class="text-xs text-white/65">${t('Net Worth', '当前净资产')}</div>
+          <div class="text-sm font-bold text-emerald-300 tabular">${compactMoney(m.netWorth)}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Radar Alerts -->
+    ${alertsHtml.length ? `
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold">${t('Radar Alerts', '智能省钱预警')}</span>
+          <button onclick="setTab('subs')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer">${t('Review All', '全部查看')}</button>
+        </div>
+        <div class="flex gap-2.5 overflow-x-auto hide-scroll pb-1">${alertsHtml.join('')}</div>
+      </div>
+    ` : ''}
+
+    <!-- Pace Chart -->
+    ${renderPaceSVG(m.monthlySpend)}
+
+    <!-- Recent Transactions -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold">${t('Recent Activity', '近期账单流水')}</span>
+        <button onclick="state.budgetSegment='transactions'; setTab('budgets')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer">${t('See All', '查看全部')}</button>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)]">
+        ${state.transactions.slice(0, 5).map(tx => renderTxRow(tx)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderTxRow(tx) {
+  const c = CATS[tx.cat] || CATS.shopping;
+  return `
+    <div class="flex items-center justify-between gap-3 px-3 py-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold" style="background:${c.color}20; color:${c.color}">●</div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold truncate">${tx.merchant} ${tx.recurring ? '<span class="text-indigo-500">↻</span>' : ''}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${t(c.en, c.zh)} · ${tx.date}</div>
+        </div>
+      </div>
+      <div class="text-xs font-bold tabular shrink-0 ${tx.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+        ${tx.type === 'income' ? money(tx.amount, 2, true) : `-${money(tx.amount)}`}
+      </div>
+    </div>
+  `;
+}
+
+function renderSubsTab(m) {
+  const segs = [
+    ['active', t('Active', '订阅清单')],
+    ['calendar', t('Calendar', '账单日历')],
+    ['negotiate', t('Lower Bills', '砍价省钱')],
+    ['canceled', t('Saved', '已取消')]
+  ];
+
+  let body = '';
+  if (state.subSegment === 'active') {
+    body = `<div class="space-y-2">` + m.activeSubs.map(s => `
+      <button onclick="openSubDetail('${s.id}')" class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)]/40 hover:border-emerald-500/50 transition cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xs font-extrabold shrink-0" style="background:${s.color}">${s.name.slice(0, 2).toUpperCase()}</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold truncate">${s.name}</span>
+              ${s.prevAmount ? `<span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500">+${money(s.amount - s.prevAmount, 0)} ↑</span>` : ''}
+              ${s.status === 'trialEnding' ? `<span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600">${t('Trial', '试用将到期')}</span>` : ''}
+              ${s.status === 'reviewNeeded' ? `<span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600">${t('Low Usage', '疑似闲置')}</span>` : ''}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">${t(`Renews in ${s.daysUntil}d · Tap to manage/cancel`, `${s.daysUntil}天后扣费 · 点击查看取消指南`)}</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-sm font-extrabold tabular">${money(s.amount)}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${t('/mo', '/月')}</div>
+        </div>
+      </button>
+    `).join('') + `</div>`;
+  } else if (state.subSegment === 'calendar') {
+    const billsOnDay = d => m.activeSubs.filter(s => s.day === d);
+    const days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const chosen = billsOnDay(state.selectedDay);
+    body = `
+      <div class="rounded-2xl border border-[var(--border)] p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold">${t('December 2026', '2026年12月 账单日历')}</span>
+          <span class="text-xs text-[var(--muted-foreground)]">${t('Tap date', '点击日期')}</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center">
+          ${days.map(d => {
+            const db = billsOnDay(d);
+            const sel = state.selectedDay === d;
+            return `
+              <button onclick="state.selectedDay=${d}; render()" class="py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${sel ? 'bg-emerald-600 text-white' : 'hover:bg-[var(--background)]'}">
+                <div>${d}</div>
+                <div class="flex justify-center gap-0.5 h-1.5 mt-0.5">
+                  ${db.slice(0, 3).map(b => `<span class="w-1.5 h-1.5 rounded-full" style="background:${sel ? '#fff' : b.color}"></span>`).join('')}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="pt-2.5 border-t border-[var(--border)] space-y-2">
+          ${chosen.length ? chosen.map(s => `
+            <div onclick="openSubDetail('${s.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)]/70 cursor-pointer">
+              <span class="text-xs font-bold">${s.name}</span>
+              <span class="text-xs font-extrabold tabular">${money(s.amount)}</span>
+            </div>
+          `).join('') : `<div class="text-xs text-[var(--muted-foreground)]">${t(`No recurring bills on Dec ${state.selectedDay}.`, `12月${state.selectedDay}日暂无扣费账单。`)}</div>`}
+        </div>
+      </div>
+    `;
+  } else if (state.subSegment === 'negotiate') {
+    body = `<div class="space-y-2.5">` + state.negotiations.map(n => `
+      <div class="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--background)]/40 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold">${n.provider}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${t(n.catEN, n.catZH)} · ${money(n.bill)}${t('/mo', '/月')}</div>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${n.status === 'saved' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-indigo-500/15 text-indigo-600'}">
+            ${n.status === 'saved' ? t(`Saved ${money(n.saved * 12, 0)}/yr`, `已省 ${money(n.saved * 12, 0)}/年`) : t(`Est. ${money(n.estSave * 12, 0)}/yr`, `可省 ${money(n.estSave * 12, 0)}/年`)}
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] bg-[var(--card)] p-2.5 rounded-xl border border-[var(--border)] leading-relaxed">"${t(n.scriptEN, n.scriptZH)}"</p>
+        <div class="flex items-center gap-2">
+          <button onclick="copyScript('${n.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] hover:opacity-80 cursor-pointer">${t('Copy Script', '复制砍价话术')}</button>
+          ${n.status !== 'saved' ? `<button onclick="claimNegotiation('${n.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">${t(`Claim -${money(n.estSave, 0)}/mo`, `记录成功月省 ${money(n.estSave, 0)}`)}</button>` : ''}
+        </div>
+      </div>
+    `).join('') + `</div>`;
+  } else {
+    body = `<div class="space-y-2">` + (m.canceledSubs.length ? m.canceledSubs.map(s => `
+      <div class="flex items-center justify-between p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
+        <div>
+          <div class="text-xs font-bold">${s.name}</div>
+          <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">${t(`Saving ${money(s.amount * 12, 0)}/yr`, `每年立省 ${money(s.amount * 12, 0)}`)}</div>
+        </div>
+        <button onclick="restoreSub('${s.id}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border border-[var(--border)] cursor-pointer">${t('Restore', '恢复')}</button>
+      </div>
+    `).join('') : `<div class="text-xs text-[var(--muted-foreground)] text-center py-6">${t('No canceled subscriptions yet.', '暂无已取消的订阅。')}</div>`) + `</div>`;
+  }
+
+  return `
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="rounded-2xl border border-[var(--border)] p-3.5 bg-[var(--background)]/50">
+        <div class="text-xs font-semibold text-[var(--muted-foreground)]">${t('MONTHLY BURN', '每月固定订阅')}</div>
+        <div class="text-xl font-extrabold tabular mt-1">${money(m.monthlyRecurring)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${m.activeSubs.length} ${t('active services', '项活跃订阅')}</div>
+      </div>
+      <div class="savings-card text-white rounded-2xl p-3.5">
+        <div class="text-xs font-semibold text-white/80">${t('CLAIMED SAVINGS', '累计年度已省')}</div>
+        <div class="text-xl font-extrabold tabular mt-1">${money(m.claimedSavings, 0)}</div>
+        <div class="text-xs text-white/85 mt-0.5">+${money(m.potentialSavings, 0)} ${t('potential', '还可挖掘')}</div>
+      </div>
+    </div>
+
+    ${m.untracked.length ? `
+      <button onclick="openModal('scan')" class="w-full text-left flex items-center justify-between p-3 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 cursor-pointer">
+        <div>
+          <div class="text-xs font-bold">${t(`Found ${m.untracked.length} untracked recurring bill(s)`, `侦测到 ${m.untracked.length} 项隐藏重复扣费`)}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${t('Tap to add to your Subscription Radar', '点击一键加入订阅雷达')}</div>
+        </div>
+        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${t('Review →', '核验 →')}</span>
+      </button>
+    ` : ''}
+
+    <div class="grid grid-cols-4 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]/60">
+      ${segs.map(([k, label]) => `
+        <button onclick="state.subSegment='${k}'; render()" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${state.subSegment === k ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'text-[var(--muted-foreground)]'}">${label}</button>
+      `).join('')}
+    </div>
+
+    ${body}
+  `;
+}
+
+function renderBudgetsTab(m) {
+  const segHtml = `
+    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]/60">
+      <button onclick="state.budgetSegment='budgets'; render()" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${state.budgetSegment === 'budgets' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'text-[var(--muted-foreground)]'}">${t('Smart Budgets', '分类预算')}</button>
+      <button onclick="state.budgetSegment='transactions'; render()" class="py-1.5 rounded-lg text-xs font-bold cursor-pointer ${state.budgetSegment === 'transactions' ? 'bg-slate-900 text-white dark:bg-emerald-600' : 'text-[var(--muted-foreground)]'}">${t('Transactions', '全部流水')} (${state.transactions.length})</button>
+    </div>
+  `;
+
+  if (state.budgetSegment === 'transactions') {
+    const filtered = state.transactions.filter(tx => {
+      if (state.txRecurringOnly && !tx.recurring) return false;
+      if (state.txSearch && !tx.merchant.toLowerCase().includes(state.txSearch.toLowerCase())) return false;
+      return true;
+    });
+    return `
+      ${segHtml}
+      <div class="flex gap-2">
+        <input type="text" value="${state.txSearch}" oninput="state.txSearch=this.value; render()" placeholder="${t('Search merchant...', '搜索商户名称...')}" class="flex-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs outline-none"/>
+        <button onclick="state.txRecurringOnly=!state.txRecurringOnly; render()" class="px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${state.txRecurringOnly ? 'bg-indigo-600 text-white border-indigo-600' : 'border-[var(--border)]'}">${t('Recurring', '仅周期')}</button>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)]">
+        ${filtered.map(tx => renderTxRow(tx)).join('') || `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">${t('No matching transactions.', '无匹配流水。')}</div>`}
+      </div>
+    `;
+  }
+
+  const remaining = m.totalBudgetLimit - m.totalBudgetSpent;
+  const pct = Math.round((m.totalBudgetSpent / Math.max(m.totalBudgetLimit, 1)) * 100);
+  const slices = Object.entries(m.catSpend).map(([cat, amt]) => ({ cat, amt })).sort((a, b) => b.amt - a.amt);
+  const totalEx = slices.reduce((a, b) => a + b.amt, 0) || 1;
+  const activeSlice = slices.find(s => s.cat === state.selectedDonutCat) || slices[0];
+  let offset = 0;
+  const radius = 44, circ = 2 * Math.PI * radius;
+
+  return `
+    ${segHtml}
+    <div class="rounded-2xl border border-[var(--border)] p-3.5 bg-[var(--background)]/40 space-y-2.5">
+      <div class="flex justify-between items-start">
+        <div>
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">${t('FLEXIBLE BUDGET LEFT', '剩余弹性预算')}</div>
+          <div class="text-2xl font-extrabold tabular ${remaining < 0 ? 'text-rose-500' : ''}">${money(Math.abs(remaining), 0)}</div>
+          <div class="text-xs font-semibold ${remaining < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">
+            ${remaining < 0 ? t('Over monthly target', '已超出月度预算') : t(`${money(remaining / 11, 0)}/day left for 11 days`, `未来 11 天日均可用 ${money(remaining / 11, 0)}`)}
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-lg font-extrabold tabular">${pct}%</div>
+          <div class="text-xs text-[var(--muted-foreground)] tabular">${money(m.totalBudgetSpent, 0)} / ${money(m.totalBudgetLimit, 0)}</div>
+        </div>
+      </div>
+      <div class="h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+        <div class="h-full rounded-full transition-all" style="width:${Math.min(pct, 100)}%; background:${remaining < 0 ? '#EF4444' : pct > 82 ? '#D97706' : '#059669'}"></div>
+      </div>
+    </div>
+
+    <!-- Interactive Donut -->
+    <div class="rounded-2xl border border-[var(--border)] p-3.5 flex flex-col sm:flex-row items-center gap-4">
+      <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 110 110" class="w-full h-full -rotate-90">
+          ${slices.map(s => {
+            const frac = s.amt / totalEx;
+            const dash = Math.max(frac * circ - 2, 1);
+            const curOff = offset;
+            offset += frac * circ;
+            const c = CATS[s.cat]?.color || '#64748B';
+            const sel = activeSlice && activeSlice.cat === s.cat;
+            return `<circle onclick="state.selectedDonutCat='${s.cat}'; render()" cx="55" cy="55" r="${radius}" fill="none" stroke="${c}" stroke-width="${sel ? 14 : 11}" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-curOff).toFixed(1)}" class="cursor-pointer transition-all"/>`;
+          }).join('')}
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+          <span class="text-xs text-[var(--muted-foreground)] truncate max-w-full">${activeSlice ? t(CATS[activeSlice.cat].en, CATS[activeSlice.cat].zh) : '-'}</span>
+          <span class="text-sm font-extrabold tabular">${activeSlice ? money(activeSlice.amt, 0) : '$0'}</span>
+        </div>
+      </div>
+      <div class="flex-1 w-full space-y-1.5">
+        ${slices.slice(0, 5).map(s => {
+          const c = CATS[s.cat];
+          return `
+            <button onclick="state.selectedDonutCat='${s.cat}'; render()" class="w-full flex items-center justify-between text-xs py-1 px-2 rounded-lg hover:bg-[var(--background)] cursor-pointer ${activeSlice?.cat === s.cat ? 'bg-[var(--background)] font-bold' : ''}">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:${c.color}"></span>${t(c.en, c.zh)}</span>
+              <span class="tabular font-bold">${money(s.amt, 0)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Adjustable Category Limits -->
+    <div class="space-y-2">
+      ${state.budgets.map((b, idx) => {
+        const spent = m.catSpend[b.cat] || 0;
+        const ratio = spent / Math.max(b.limit, 1);
+        const col = ratio > 1 ? '#EF4444' : ratio > 0.82 ? '#D97706' : '#059669';
+        const c = CATS[b.cat];
+        return `
+          <div class="p-3 rounded-2xl border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></span>${t(c.en, c.zh)}</span>
+              <span class="tabular font-bold">${money(spent, 0)} <span class="text-[var(--muted-foreground)] font-normal">/ ${money(b.limit, 0)}</span></span>
+            </div>
+            <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${Math.min(ratio * 100, 100)}%; background:${col}"></div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-xs font-semibold" style="color:${col}">${ratio > 1 ? t(`Over ${money(spent - b.limit, 0)}`, `超支 ${money(spent - b.limit, 0)}`) : t(`${money(b.limit - spent, 0)} left`, `余 ${money(b.limit - spent, 0)}`)}</span>
+              <input type="range" min="40" max="1000" step="10" value="${b.limit}" oninput="state.budgets[${idx}].limit=Number(this.value); render()" class="w-32 accent-emerald-600 cursor-pointer"/>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderNetWorthTab(m) {
+  const hist = [m.netWorth - 6800, m.netWorth - 5400, m.netWorth - 4150, m.netWorth - 2900, m.netWorth - 1350, m.netWorth];
+  const labels = state.lang === 'zh' ? ['7月','8月','9月','10月','11月','12月'] : ['Jul','Aug','Sep','Oct','Nov','Dec'];
+  const minV = Math.min(...hist) * 0.94, maxV = Math.max(...hist) * 1.03;
+  const w = 340, h = 110;
+  const pts = hist.map((v, i) => [16 + (i / 5) * (w - 32), 12 + (1 - (v - minV) / Math.max(maxV - minV, 1)) * (h - 32)]);
+  const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const areaD = `${lineD} L${pts[pts.length - 1][0]},${h - 20} L${pts[0][0]},${h - 20} Z`;
+  const assetPct = (m.assets / Math.max(m.assets + m.liabilities, 1)) * 100;
+
+  return `
+    <div class="hero-card text-white rounded-2xl p-4 space-y-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-xs font-bold text-white/70">${t('TOTAL NET WORTH', '当前总净资产')}</div>
+          <div class="text-3xl font-extrabold tabular">${money(m.netWorth, 0)}</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold">+13.9%</span>
+      </div>
+      <svg viewBox="0 0 ${w} ${h}" class="w-full h-28">
+        <defs>
+          <linearGradient id="nwGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaD}" fill="url(#nwGrad)"/>
+        <path d="${lineD}" fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round"/>
+        ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#34D399"/><text x="${p[0].toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="12" fill="white" opacity="0.72">${labels[i]}</text>`).join('')}
+      </svg>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--border)] p-3.5 space-y-2">
+      <div class="flex justify-between text-xs font-bold">
+        <span class="text-emerald-600 dark:text-emerald-400 tabular">${t('Assets', '总资产')}: ${money(m.assets, 0)}</span>
+        <span class="text-rose-500 tabular">${t('Debt', '总负债')}: ${money(m.liabilities, 0)}</span>
+      </div>
+      <div class="h-2.5 rounded-full overflow-hidden flex gap-0.5">
+        <div class="bg-emerald-500 h-full" style="width:${assetPct}%"></div>
+        <div class="bg-rose-500 h-full flex-1"></div>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-sm font-bold">${t('Autopilot Savings Goals', '目标储蓄罐')}</div>
+      ${state.goals.map(g => {
+        const pct = Math.min(Math.round((g.current / g.target) * 100), 100);
+        return `
+          <div class="p-3 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="truncate">${t(g.titleEN, g.titleZH)}</span>
+                <span style="color:${g.color}">${pct}%</span>
+              </div>
+              <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${g.color}"></div>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] tabular">${money(g.current, 0)} / ${money(g.target, 0)}</div>
+            </div>
+            <button onclick="depositGoal('${g.id}')" class="shrink-0 px-2.5 py-1.5 rounded-full text-xs font-bold cursor-pointer" style="background:${g.color}20; color:${g.color}">+${money(100, 0)}</button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-sm font-bold">${t('Accounts', '资产与负债账户')}</div>
+      <div class="rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)]">
+        ${state.accounts.map(a => `
+          <div class="flex items-center justify-between px-3 py-2.5">
+            <div>
+              <div class="text-xs font-bold">${a.name}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${a.bank}</div>
+            </div>
+            <div class="text-xs font-extrabold tabular ${a.liability ? 'text-rose-500' : ''}">${a.liability ? '-' : ''}${money(a.balance, 0)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderVaultTab() {
+  return `
+    <div class="hero-card text-white rounded-2xl p-4 space-y-2">
+      <div class="text-sm font-extrabold">🔒 ${t('0 KB Uploaded to Cloud', '0 KB 上传至云端服务器')}</div>
+      <p class="text-xs text-white/75 leading-relaxed">${t('No bank logins, no Plaid trackers, no ads. All CSV statements, subscriptions, and budgets remain inside your iPhone local sandbox.', '绝不索要银行密码，无广告无追踪 SDK。所有 CSV 账单、订阅与净资产数据仅存于本机 iPhone 沙盒中。')}</p>
+    </div>
+    <div class="rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)]">
+      <div class="p-3.5 flex items-center justify-between">
+        <span class="text-xs font-bold">${t('Language', '界面语言')}</span>
+        <button onclick="toggleLang()" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white cursor-pointer">${state.lang === 'zh' ? '简体中文' : 'English'}</button>
+      </div>
+      <div class="p-3.5 flex items-center justify-between">
+        <span class="text-xs font-bold">${t('Display Currency', '显示币种')}</span>
+        <button onclick="toggleCurrency()" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white cursor-pointer">${state.currency.toUpperCase()} (${sym()})</button>
+      </div>
+      <div class="p-3.5 flex items-center justify-between">
+        <span class="text-xs font-bold">${t('Bank CSV Smart Importer', '导入 3 个月示例银行 CSV')}</span>
+        <button onclick="openModal('csv')" class="px-3 py-1 rounded-full text-xs font-bold border border-[var(--border)] cursor-pointer">${t('Open Importer', '打开导入器')}</button>
+      </div>
+    </div>
+  `;
+}
+
+// Actions & Modals
+function openSubDetail(id) {
+  const s = state.subscriptions.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('modalTitle').textContent = s.name;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="flex items-center justify-between p-3 rounded-xl bg-[var(--background)]">
+      <div>
+        <div class="text-xs text-[var(--muted-foreground)]">${t('Annual Impact', '全年折合开支')}</div>
+        <div class="text-xl font-extrabold tabular">${money(s.amount * 12, 0)}${t('/yr', '/年')}</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-[var(--muted-foreground)]">${t('Per Month', '每月费用')}</div>
+        <div class="text-sm font-bold tabular">${money(s.amount)}</div>
+      </div>
+    </div>
+    <div class="space-y-1.5">
+      <div class="text-xs font-bold">${t('Cancellation Playbook', '取消订阅操作指南')}</div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed p-3 rounded-xl border border-[var(--border)]">${t(s.stepsEN, s.stepsZH)}</p>
+    </div>
+    <button onclick="cancelSub('${s.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 cursor-pointer">
+      ${t(`Mark as Canceled & Claim ${money(s.amount * 12, 0)}/yr`, `标记已取消 · 立省 ${money(s.amount * 12, 0)}/年`)}
+    </button>
+  `;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function cancelSub(id) {
+  const s = state.subscriptions.find(x => x.id === id);
+  if (s) {
+    s.status = 'canceled';
+    closeModal();
+    showToast(t(`Canceled ${s.name}! Saving ${money(s.amount * 12, 0)}/yr`, `已取消 ${s.name}！预计年省 ${money(s.amount * 12, 0)}`));
+    render();
+  }
+}
+
+function restoreSub(id) {
+  const s = state.subscriptions.find(x => x.id === id);
+  if (s) { s.status = 'active'; showToast(t(`Restored ${s.name}`, `已恢复 ${s.name}`)); render(); }
+}
+
+function copyScript(id) {
+  const n = state.negotiations.find(x => x.id === id);
+  if (!n) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(t(n.scriptEN, n.scriptZH)).catch(() => {});
+  showToast(t('Negotiation script copied!', '砍价话术已复制到剪贴板！'));
+}
+
+function claimNegotiation(id) {
+  const n = state.negotiations.find(x => x.id === id);
+  if (!n) return;
+  n.status = 'saved';
+  n.saved = n.estSave;
+  showToast(t(`Saved ${money(n.saved * 12, 0)}/yr on ${n.provider}!`, `成功砍价！${n.provider} 每年省 ${money(n.saved * 12, 0)}`));
+  render();
+}
+
+function depositGoal(id) {
+  const g = state.goals.find(x => x.id === id);
+  if (!g) return;
+  g.current += 100;
+  showToast(t(`Added ${money(100, 0)} to ${g.titleEN}!`, `已向「${g.titleZH}」存入 ${money(100, 0)}！`));
+  render();
+}
+
+function trackCandidate(id) {
+  const c = state.detectedCandidates.find(x => x.id === id);
+  if (!c || c.tracked) return;
+  c.tracked = true;
+  state.subscriptions.unshift({
+    id: 'sub_' + Date.now(), name: c.merchant, cat: c.cat, amount: c.amount, prevAmount: null,
+    cycle: 'monthly', day: 19, daysUntil: 11, status: 'active', color: CATS[c.cat]?.color || '#6366F1',
+    stepsEN: `Open ${c.merchant} Account Billing → Turn off Auto-Renew.`,
+    stepsZH: `进入 ${c.merchant} 账户账单设置 → 关闭自动续费。`
+  });
+  showToast(t(`Added ${c.merchant} to Radar!`, `已将 ${c.merchant} 加入订阅雷达！`));
+  render();
+  if (!document.getElementById('modalOverlay').classList.contains('hidden')) openModal('scan');
+}
+
+function runSampleCSVImport() {
+  if (state.sampleCsvImported) {
+    showToast(t('Sample 3-month CSV already imported!', '3 个月示例银行账单已导入！'));
+    closeModal();
+    return;
+  }
+  state.sampleCsvImported = true;
+  state.transactions.unshift(
+    { id: 'imp1', merchant: 'Claude.ai Subscription', amount: 20.00, date: '12-18', cat: 'software', type: 'expense', recurring: true },
+    { id: 'imp2', merchant: 'Hulu Monthly Plan', amount: 17.99, date: '12-16', cat: 'streaming', type: 'expense', recurring: true },
+    { id: 'imp3', merchant: 'Peloton Membership', amount: 44.00, date: '12-08', cat: 'fitness', type: 'expense', recurring: true },
+    { id: 'imp4', merchant: 'Trader Joe\'s #142', amount: 68.40, date: '12-14', cat: 'groceries', type: 'expense', recurring: false }
+  );
+  state.detectedCandidates.push(
+    { id: 'd_claude', merchant: 'Claude.ai', amount: 20.00, cat: 'software', occurrences: 3, confidence: 98, tracked: false },
+    { id: 'd_hulu', merchant: 'Hulu', amount: 17.99, cat: 'streaming', occurrences: 3, confidence: 97, tracked: false },
+    { id: 'd_peloton', merchant: 'Peloton', amount: 44.00, cat: 'fitness', occurrences: 3, confidence: 95, tracked: false }
+  );
+  showToast(t('Parsed Chase CSV: +4 tx & spotted 3 hidden subscriptions!', '已解析银行 CSV：导入账单并新发现 3 项隐藏订阅！'));
+  openModal('scan');
+  render();
+}
+
+function saveNewTx() {
+  const merchant = document.getElementById('txMerchant').value.trim();
+  const raw = parseFloat(document.getElementById('txAmount').value);
+  const cat = document.getElementById('txCat').value;
+  if (!merchant || isNaN(raw) || raw <= 0) return;
+  state.transactions.unshift({
+    id: 'tx_' + Date.now(), merchant, amount: raw / fx(), date: '12-20',
+    cat, type: cat === 'income' ? 'income' : 'expense', recurring: false
+  });
+  closeModal();
+  showToast(t(`Logged ${merchant}`, `已记录 ${merchant}`));
+  render();
+}
+
+function openModal(type) {
+  const titleEl = document.getElementById('modalTitle');
+  const bodyEl = document.getElementById('modalContent');
+  if (type === 'csv') {
+    titleEl.textContent = t('Zero-Password Bank CSV Importer', '免密码银行 CSV 智能导入');
+    bodyEl.innerHTML = `
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${t('Parses Chase, Apple Card, Amex, and WeChat/Alipay CSV statements locally on-device, auto-categorizes merchants, and uncovers forgotten recurring charges.', '纯本地解析 Chase、Apple Card、微信/支付宝 CSV 账单，自动分类并揪出遗忘的周期扣款。')}</p>
+      <div class="p-3 rounded-xl bg-[var(--background)] font-mono text-xs overflow-x-auto border border-[var(--border)]">
+        Transaction Date,Description,Amount<br/>
+        2026-12-18,"CLAUDE.AI SUBSCRIPTION",-20.00<br/>
+        2026-12-16,"HULU *MONTHLY PLAN",-17.99<br/>
+        2026-12-08,"PELOTON MEMBERSHIP",-44.00
+      </div>
+      <button onclick="runSampleCSVImport()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500 cursor-pointer">
+        ${t('Simulate 3-Month Chase CSV Import & Run Detector', '一键试跑 3 个月银行 CSV 导入 + 周期订阅扫描')}
+      </button>
+    `;
+  } else if (type === 'scan') {
+    titleEl.textContent = t('On-Device Recurring Detector', '本地智能重复扣费侦测');
+    bodyEl.innerHTML = state.detectedCandidates.map(c => `
+      <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-[var(--border)]">
+        <div>
+          <div class="text-xs font-bold">${c.merchant} <span class="text-indigo-500">${c.confidence}%</span></div>
+          <div class="text-xs text-[var(--muted-foreground)]">${t(`${c.occurrences} monthly charges · ${money(c.amount)}/mo`, `发现 ${c.occurrences} 次按月扣费 · ${money(c.amount)}/月`)}</div>
+        </div>
+        ${c.tracked
+          ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600">${t('Tracked ✓', '已纳管 ✓')}</span>`
+          : `<button onclick="trackCandidate('${c.id}')" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold cursor-pointer">${t('Track', '加入雷达')}</button>`}
+      </div>
+    `).join('');
+  } else if (type === 'tx') {
+    titleEl.textContent = t('Quick Log Transaction', '极速记一笔');
+    bodyEl.innerHTML = `
+      <div class="space-y-2.5">
+        <input id="txMerchant" type="text" placeholder="${t('Merchant (e.g. Starbucks, Target)', '商户名称（如 瑞幸咖啡、盒马）')}" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs"/>
+        <input id="txAmount" type="number" step="0.01" placeholder="${t(`Amount (${sym()})`, `金额（${sym()}）`)}" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs"/>
+        <select id="txCat" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">
+          ${Object.entries(CATS).map(([k, v]) => `<option value="${k}">${t(v.en, v.zh)}</option>`).join('')}
+        </select>
+        <button onclick="saveNewTx()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">${t('Save Transaction', '保存记账')}</button>
+      </div>
+    `;
+  }
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+}
+
+function render() {
+  const m = getMetrics();
+  document.getElementById('btnCurrency').textContent = state.currency === 'usd' ? '$ USD' : '¥ CNY';
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? '中 → EN' : 'EN → 中';
+  document.getElementById('btnTopCsv').textContent = t('Import CSV', '导入 CSV');
+  document.getElementById('btnTopAdd').textContent = t('+ Log', '+ 记一笔');
+  document.getElementById('hdrSub').textContent = t('100% On-Device Subscription Radar, Smart Budgets & Net Worth', '100% 本地隐私订阅雷达 · 智能预算 · 净资产与账单砍价');
+  document.getElementById('guideTitle').textContent = t('Try Rocket Money Workflows Live', '核心功能一键体验');
+  document.getElementById('guideDesc').textContent = t('Every chart, cancellation concierge, CSV parser, and recurring detector mirrors the native SwiftUI engine.', '所有图表、取消省钱流程、银行 CSV 解析与重复扣费扫描均与原生 SwiftUI 工程逻辑 1:1 一致。');
+  document.getElementById('liveMetricsTitle').textContent = t('Live Vault Telemetry', '实时财务快照');
+
+  const tabs = [
+    ['pulse', t('Pulse', '概览')],
+    ['subs', t('Recurring', '订阅雷达')],
+    ['budgets', t('Budgets', '预算流水')],
+    ['networth', t('Net Worth', '净资产')],
+    ['vault', t('Vault', '隐私设置')]
+  ];
+  document.getElementById('tabBar').innerHTML = tabs.map(([k, label]) => `
+    <button onclick="setTab('${k}')" class="flex-1 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${state.tab === k ? 'bg-emerald-600 text-white shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${label}</button>
+  `).join('');
+
+  const body = document.getElementById('screenBody');
+  if (state.tab === 'pulse') body.innerHTML = renderPulseTab(m);
+  else if (state.tab === 'subs') body.innerHTML = renderSubsTab(m);
+  else if (state.tab === 'budgets') body.innerHTML = renderBudgetsTab(m);
+  else if (state.tab === 'networth') body.innerHTML = renderNetWorthTab(m);
+  else body.innerHTML = renderVaultTab();
+
+  document.getElementById('quickTryButtons').innerHTML = [
+    [t('1. Simulate Bank CSV Import → Auto-Detect 3 Subs', '1. 试跑银行 CSV 导入 → 自动揪出 3 项隐藏订阅'), `openModal('csv')`],
+    [t('2. Cancel Low-Usage Gym ($708/yr Instant Savings)', '2. 取消闲置健身房（立即解锁年省 $708 战绩）'), `openSubDetail('s5')`],
+    [t('3. Inspect Recurring Bill Calendar', '3. 查看交互式月度续费扣款日历'), `state.subSegment='calendar'; setTab('subs')`],
+    [t('4. Copy Xfinity Bill Negotiation Script', '4. 查看并一键复制宽带账单砍价话术'), `state.subSegment='negotiate'; setTab('subs')`],
+    [t('5. Slide Category Budgets & Watch Pace Update', '5. 拖动分类预算滑块并查看消费环形图'), `state.budgetSegment='budgets'; setTab('budgets')`]
+  ].map(([txt, fn]) => `
+    <button onclick="${fn}" class="w-full text-left px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]/50 hover:border-emerald-500/60 text-xs font-semibold transition cursor-pointer">${txt}</button>
+  `).join('');
+
+  document.getElementById('telemetryGrid').innerHTML = [
+    [t('Active Subs', '活跃订阅'), `${m.activeSubs.length}`],
+    [t('Annual Burn', '年订阅总额'), money(m.monthlyRecurring * 12, 0)],
+    [t('Claimed Saved', '累计已省/年'), money(m.claimedSavings, 0)],
+    [t('Net Worth', '当前净资产'), compactMoney(m.netWorth)]
+  ].map(([k, v]) => `
+    <div class="p-2.5 rounded-xl bg-[var(--background)]/60 border border-[var(--border)]">
+      <div class="text-xs text-[var(--muted-foreground)]">${k}</div>
+      <div class="text-sm font-extrabold tabular mt-0.5">${v}</div>
+    </div>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
