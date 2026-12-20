@@ -13,7 +13,7 @@ struct DashboardTabView: View {
         ScrollView {
             VStack(spacing: 16) {
                 PulseTopBar(
-                    title: store.t("PocketPulse", "口袋脉搏"),
+                    title: store.t("WalletPulse", "钱包脉搏"),
                     subtitle: store.t("Private On-Device Money Radar", "100% 本地隐私财务雷达"),
                     onAddTap: onOpenAddTransaction
                 )

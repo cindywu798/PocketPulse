@@ -246,8 +246,8 @@ struct SettingsTabView: View {
 
             ShareLink(
                 item: store.exportTransactionsCSV(),
-                subject: Text("PocketPulse Transactions CSV"),
-                message: Text("PocketPulse CSV Export")
+                subject: Text("WalletPulse Transactions CSV"),
+                message: Text("WalletPulse CSV Export")
             ) {
                 HStack(spacing: 12) {
                     iconBadge("tablecells.fill", color: PulseTheme.sky)
@@ -270,8 +270,8 @@ struct SettingsTabView: View {
 
             ShareLink(
                 item: store.exportVaultJSON(),
-                subject: Text("PocketPulse Vault Backup JSON"),
-                message: Text("PocketPulse Full Local Backup")
+                subject: Text("WalletPulse Vault Backup JSON"),
+                message: Text("WalletPulse Full Local Backup")
             ) {
                 HStack(spacing: 12) {
                     iconBadge("externaldrive.fill", color: PulseTheme.amber)
@@ -326,7 +326,7 @@ struct SettingsTabView: View {
         HStack(spacing: 12) {
             PulseBrandMark(size: 38)
             VStack(alignment: .leading, spacing: 2) {
-                Text("PocketPulse · 口袋脉搏")
+                Text("WalletPulse · 钱包脉搏")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(PulseTheme.ink)
                 Text(store.t("Version 1.0 · Privacy-First Native SwiftUI", "版本 1.0 · 纯原生离线个人财务雷达"))

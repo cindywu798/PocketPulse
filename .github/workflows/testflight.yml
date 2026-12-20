@@ -16,7 +16,7 @@ env:
   SCHEME: PocketPulse
   PROJECT: PocketPulse.xcodeproj
   BUNDLE_ID: com.cindy.PocketPulse
-  APP_DISPLAY_NAME: PocketPulse
+  APP_DISPLAY_NAME: WalletPulse
   TEAM_ID: G52H23284U
 
 jobs:

@@ -1,4 +1,4 @@
-# PocketPulse · 口袋脉搏
+# WalletPulse · 钱包脉搏
 
 **100% On-Device Privacy-First Personal Finance, Subscription Radar & Smart Budget App for iOS 16+ (Bilingual `EN / 中`, Dual Currency `$ USD / ¥ CNY`)**
 

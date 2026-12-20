@@ -55,8 +55,8 @@ final class NotificationManager: ObservableObject {
                 lang
             )
             content.body = L10n.t(
-                "\(priceText) will renew in \(item.reminderDaysBefore) day(s). Open PocketPulse to review or cancel.",
-                "将在 \(item.reminderDaysBefore) 天后扣费 \(priceText)，打开口袋脉搏检查或取消订阅。",
+                "\(priceText) will renew in \(item.reminderDaysBefore) day(s). Open WalletPulse to review or cancel.",
+                "将在 \(item.reminderDaysBefore) 天后扣费 \(priceText)，打开钱包脉搏检查或取消订阅。",
                 lang
             )
             content.sound = .default
